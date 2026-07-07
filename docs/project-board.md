@@ -12,6 +12,14 @@ This local project board tracks the Week 1 setup work and the next frontend/back
 - Add light, dark, and system theme support.
 - Prepare starter sample book data in `Frontend/src/data/sample-books.json`.
 - Add a frontend data wrapper in `Frontend/src/data/books.js`.
+- Add simulated recognition result data in `Frontend/src/data/recognition-results.js`.
+- Improve the upload result panel with best match, OCR text, alternatives, and reset action.
+- Add upload validation for PNG, JPG, JPEG, WebP, and a 5 MB size limit.
+- Add frontend component tests for upload, dashboard filtering, and theme switching.
+- Add Week 2 responsive check notes in `docs/week-2-responsive-check.md`.
+- Complete manual responsive checks for desktop, laptop, tablet, and mobile.
+- Complete the Week 2 frontend MVP checklist in `docs/week-2-checklist.md`.
+- Add hidden-by-default checklist style notes in `docs/checklist-style.md`.
 - Add Week 1 wireframes in `docs/wireframes.md`.
 - Add Week 1 route verification notes in `docs/week-1-route-check.md`.
 
@@ -23,10 +31,6 @@ This local project board tracks the Week 1 setup work and the next frontend/back
 
 ## Todo
 
-- Add a dedicated recognition result page or make the upload result section closer to the planned result layout.
-- Add stronger upload validation, including file size limits.
-- Add frontend tests for upload behavior, theme switching, form validation, and dashboard filters.
-- Add responsive testing notes for desktop, tablet, and mobile.
 - Start backend setup in Week 3.
 - Create upload and book search API skeletons.
 - Prepare Google Books or Open Library API integration.

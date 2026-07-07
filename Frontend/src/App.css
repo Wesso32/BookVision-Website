@@ -27,6 +27,11 @@
   height: 92px;
   object-fit: contain;
 }
+.logo-text {
+  font-size: 32px;
+  font-weight: 800;
+  color: var(--brand);
+}
 
 .LogoWithoutText {
   width: 200px;
@@ -432,6 +437,63 @@
   font-weight: 750;
 }
 
+.result-confidence {
+  display: inline-flex;
+  width: fit-content;
+  align-items: center;
+  padding: 5px 10px;
+  color: #0f766e;
+  background: #ccfbf1;
+  border-radius: 999px;
+  font-size: 14px;
+  font-weight: 900;
+}
+
+.alternative-matches {
+  margin-top: 24px;
+}
+
+.alternative-matches h3 {
+  margin: 0 0 12px;
+  color: #0f172a;
+  font-size: 20px;
+}
+
+.alternative-matches ul {
+  display: grid;
+  gap: 12px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.alternative-matches li {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 14px;
+  padding: 14px;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  background: var(--surface-muted);
+}
+
+.alternative-matches strong,
+.alternative-matches span {
+  display: block;
+}
+
+.alternative-matches strong {
+  color: var(--text);
+  font-size: 16px;
+}
+
+.alternative-matches span {
+  margin-top: 4px;
+  color: var(--muted);
+  font-size: 14px;
+}
+
 .details-link {
   width: fit-content;
   display: inline-flex;
@@ -454,6 +516,17 @@
 .details-link:hover {
   background: #1d4ed8;
   transform: translateY(-1px);
+}
+
+.result-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+  margin-top: 22px;
+}
+
+.result-actions .details-link {
+  margin-top: 0;
 }
 
 .book-details-page {
@@ -1774,6 +1847,7 @@
 .status-badge.published,
 .status-badge.active,
 .confidence-badge,
+.result-confidence,
 .settings-message,
 .signup-message.success,
 .admin-message {
@@ -1956,6 +2030,7 @@
 .app-shell[data-resolved-theme='dark'] .status-badge.published,
 .app-shell[data-resolved-theme='dark'] .status-badge.active,
 .app-shell[data-resolved-theme='dark'] .confidence-badge,
+.app-shell[data-resolved-theme='dark'] .result-confidence,
 .app-shell[data-resolved-theme='dark'] .settings-message,
 .app-shell[data-resolved-theme='dark'] .signup-message.success,
 .app-shell[data-resolved-theme='dark'] .admin-message {
@@ -1975,6 +2050,26 @@
   color: #fecdd3;
   background: #450a0a;
   border-color: #991b1b;
+}
+
+@media (max-width: 1100px) {
+  .main-bar {
+    flex-wrap: wrap;
+    justify-content: center;
+  }
+
+  .navigation {
+    order: 3;
+    width: 100%;
+    justify-content: center;
+    flex-wrap: wrap;
+    gap: 10px 18px;
+  }
+
+  .header-actions {
+    flex-direction: row;
+    align-items: center;
+  }
 }
 
 @media (max-width: 700px) {
@@ -2094,6 +2189,7 @@
 
   .history-heading,
   .profile-image-control,
+  .alternative-matches li,
   .history-list li {
     align-items: flex-start;
     flex-direction: column;

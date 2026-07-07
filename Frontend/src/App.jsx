@@ -137,7 +137,8 @@ function App() {
       <header className="main-bar">
         {/* Logo: placed on the left side of the main bar. */}
         <Link className="logo" to="/" aria-label="BookVision home">
-          <img className="logo-image" src={logo} alt="BookVision logo" />
+          <img className="logo-image" src={LogoWithoutText} alt="BookVision logo without text" />
+          <h1 className="logo-text">BookVision</h1>
         </Link>
 
         {/* Navigation: links placed on the right side of the main bar. */}

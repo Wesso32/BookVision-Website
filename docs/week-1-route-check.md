@@ -6,6 +6,9 @@ Purpose: verify that the planned frontend pages have routes in the React app and
 
 ## Route Checklist
 
+<details>
+<summary>Show route checklist</summary>
+
 | Route | Page | Status | Notes |
 | --- | --- | --- | --- |
 | `/` | Homepage | Implemented | Main entry page with upload call to action. |
@@ -18,6 +21,8 @@ Purpose: verify that the planned frontend pages have routes in the React app and
 | `/admin` | Admin page | Implemented | Uses sample book/user data in frontend state. |
 | `/about` | About page | Implemented | Simple project information page. |
 | `/contact` | Contact page | Implemented | Simple contact placeholder page. |
+
+</details>
 
 ## Verification Notes
 

@@ -1,6 +1,11 @@
 import { useEffect, useRef, useState } from 'react';
 import { Link } from 'react-router-dom';
-import { getBookById } from '../data/books.js';
+import { getSampleRecognitionResult } from '../data/recognition-results.js';
+
+const MAX_UPLOAD_SIZE_MB = 5;
+const MAX_UPLOAD_SIZE_BYTES = MAX_UPLOAD_SIZE_MB * 1024 * 1024;
+const ALLOWED_IMAGE_TYPES = ['image/png', 'image/jpeg', 'image/webp'];
+const ACCEPTED_IMAGE_TYPES = 'image/png, image/jpeg, image/jpg, image/webp';
 
 /* This is the Upload Page component.
    It allows the user to upload a book cover image, then analyze it with the CV model.
@@ -32,8 +37,13 @@ function UploadPage() {
 
   // Saves the uploaded image and creates a preview for the user.
   function saveSelectedFile(file) {
-    if (!file.type.startsWith('image/')) {
-      setErrorMessage('Please upload an image file only.');
+    if (!ALLOWED_IMAGE_TYPES.includes(file.type)) {
+      setErrorMessage('Please upload a PNG, JPG, JPEG, or WebP image.');
+      return;
+    }
+
+    if (file.size > MAX_UPLOAD_SIZE_BYTES) {
+      setErrorMessage(`Please upload an image smaller than ${MAX_UPLOAD_SIZE_MB} MB.`);
       return;
     }
 
@@ -114,17 +124,7 @@ function UploadPage() {
 
     // Replace this simulated result with a real API request when the backend is ready.
     analyzeTimerRef.current = setTimeout(() => {
-      const detectedBook = getBookById('sample-001');
-
-      setAnalysisResult({
-        id: detectedBook.id,
-        title: detectedBook.title,
-        author: detectedBook.author,
-        publisher: detectedBook.publisher,
-        category: detectedBook.category,
-        confidence: detectedBook.confidence,
-        fileName: selectedFile.name,
-      });
+      setAnalysisResult(getSampleRecognitionResult(selectedFile.name));
       setIsAnalyzing(false);
       analyzeTimerRef.current = null;
     }, 1200);
@@ -153,12 +153,14 @@ function UploadPage() {
             onDrop={handleDrop}
           >
             <span className="upload-title">Choose or drop book cover</span>
-            <span className="upload-text">Drag and drop PNG, JPG, or JPEG image here</span>
+            <span className="upload-text">
+              Drag and drop PNG, JPG, JPEG, or WebP image up to {MAX_UPLOAD_SIZE_MB} MB
+            </span>
             <input
               ref={fileInputRef}
               id="book-cover"
               type="file"
-              accept="image/png, image/jpeg, image/jpg"
+              accept={ACCEPTED_IMAGE_TYPES}
               onChange={handleFileChange}
             />
           </label>
@@ -199,11 +201,17 @@ function UploadPage() {
 
         {/* Results area where the extracted book information appears. */}
         <div className="result-panel">
-          <h2>Analysis Result</h2>
+          <h2>{analysisResult ? 'Best Match' : 'Analysis Result'}</h2>
 
-          {!analysisResult && (
+          {!analysisResult && !isAnalyzing && (
             <p className="empty-result">
               The detected book title, author, and details will appear here.
+            </p>
+          )}
+
+          {isAnalyzing && (
+            <p className="empty-result">
+              Analyzing the uploaded cover and preparing a sample recognition result.
             </p>
           )}
 
@@ -227,7 +235,17 @@ function UploadPage() {
               </div>
               <div>
                 <dt>Confidence</dt>
-                <dd>{analysisResult.confidence}</dd>
+                <dd>
+                  <span className="result-confidence">{analysisResult.confidence}</span>
+                </dd>
+              </div>
+              <div>
+                <dt>Extracted Text</dt>
+                <dd>{analysisResult.extractedText}</dd>
+              </div>
+              <div>
+                <dt>Match Source</dt>
+                <dd>{analysisResult.matchSource}</dd>
               </div>
               <div>
                 <dt>Uploaded File</dt>
@@ -236,11 +254,34 @@ function UploadPage() {
             </dl>
           )}
 
+          {analysisResult && (
+            <section className="alternative-matches" aria-labelledby="alternative-matches-title">
+              <h3 id="alternative-matches-title">Alternative Matches</h3>
+              <ul>
+                {analysisResult.alternativeMatches.map((match) => (
+                  <li key={match.bookId}>
+                    <div>
+                      <strong>{match.title}</strong>
+                      <span>{match.author}</span>
+                      <span>{match.reason}</span>
+                    </div>
+                    <span className="result-confidence">{match.confidence}</span>
+                  </li>
+                ))}
+              </ul>
+            </section>
+          )}
+
           {/* Link to the full details page after the cover analysis is complete. */}
           {analysisResult && (
-            <Link className="details-link" to={`/book-details?bookId=${analysisResult.id}`}>
-              View Book Details
-            </Link>
+            <div className="result-actions">
+              <Link className="details-link" to={`/book-details?bookId=${analysisResult.bookId}`}>
+                View Book Details
+              </Link>
+              <button className="secondary-button" type="button" onClick={handleRemoveImage}>
+                Analyze Another Cover
+              </button>
+            </div>
           )}
         </div>
       </section>
