@@ -2,7 +2,7 @@
 
 Book Recognizer System, also named BookVision in the frontend, is a personal practice and portfolio project for building an AI-powered full-stack web application. The main idea is simple: a user uploads a book cover image, the system recognizes the possible book, shows useful metadata, saves the search, and uses search activity to build a trending dashboard.
 
-The project follows the revised two-month plan from `Book_Recognizer_System_Practice_Project_Plan_Revised.pdf`. The current focus is Week 1 setup and planning, while some frontend screens have already been started ahead of the Week 2 frontend milestone.
+The project follows the revised two-month plan from `Book_Recognizer_System_Practice_Project_Plan_Revised.pdf`. Week 1 setup and planning are now mostly documented, while some frontend screens have already been started ahead of the Week 2 frontend milestone.
 
 ## Project Goals
 
@@ -40,27 +40,30 @@ The first version should focus on the core user flow:
 
 Completed or started:
 
+- GitHub repository exists for the project.
 - React frontend project exists in `Frontend`.
 - Website name and logo assets are present.
 - Homepage route is implemented.
 - Upload page UI is implemented with drag/drop, preview, delete, and simulated analysis.
-- Book details page exists with placeholder data and store links.
-- Trending dashboard exists with dummy data and filters.
+- Book details page exists with sample book data and store links.
+- Trending dashboard exists with sample book data and filters.
 - Login, signup, user profile, admin, about, and contact pages exist.
 - Light/dark/system theme support exists in the frontend.
+- Starter sample books dataset exists in `Frontend/src/data/sample-books.json`.
+- Sample book data is connected through `Frontend/src/data/books.js`.
+- Week 1 wireframes are stored in `docs/wireframes.md`.
+- Local project board is stored in `docs/project-board.md`.
+- Route verification notes are stored in `docs/week-1-route-check.md`.
 - Production frontend build was previously checked with `npm run build`.
 
 Not completed yet:
 
-- Project-specific planning docs are still being expanded.
-- GitHub repo/project board is not confirmed in this local folder.
-- Wireframes are not yet stored as project documentation.
-- Sample book dataset is not yet prepared.
 - Backend APIs are not implemented.
 - Database schema and migrations are not implemented.
 - AI/OCR recognition is not implemented.
 - Upload recognition still uses simulated dummy data.
 - Frontend tests and responsive test evidence are not added yet.
+- The README and planning docs should continue to be updated as each phase is completed.
 
 ## Tech Stack
 
@@ -100,7 +103,14 @@ Book Recognizer system/
         SignupPage.jsx
         AdminPage.jsx
         about.jsx
+      data/
+        books.js
+        sample-books.json
       assets/
+  docs/
+    wireframes.md
+    project-board.md
+    week-1-route-check.md
   Frontend_implemntation.txt
   Book recognizer system (Website nam.txt
   Book_Recognizer_System_Practice_Project_Plan_Revised.pdf
@@ -130,13 +140,13 @@ npm run preview
 
 ## Known Limitations
 
-- The frontend currently uses static/dummy data.
+- The frontend currently uses static sample data.
 - Recognition is simulated and does not call a backend.
 - Login and signup are UI-only and do not authenticate users.
 - Search history is local UI state, not stored in a database.
-- Trending data is hardcoded, not calculated from real searches.
+- Trending data is sample-based, not calculated from real searches.
 - Store links are sample external links, not real inventory integration.
 - There is no backend, database, AI service, or deployment setup yet.
-- The README and planning docs should be updated continuously as each week is completed.
+- Project documentation should be updated continuously as each week is completed.
 
 
