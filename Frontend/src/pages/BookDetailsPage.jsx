@@ -1,21 +1,10 @@
-import { Link } from 'react-router-dom';
+import { Link, useSearchParams } from 'react-router-dom';
 import coverImage from '../assets/Logowithouttext.png';
+import { getBookById } from '../data/books.js';
 
 /* This is the Book Details page.
    The user can view detailed information about a specific book, including
    its title, author, description, category, cover image, and stores that sell it. */
-
-const book = {
-  title: 'Detected Book Title',
-  author: 'Detected Author',
-  category: 'Education',
-  publisher: 'Detected Publisher',
-  language: 'English',
-  confidence: '94%',
-  coverImage,
-  description:
-    'This page displays the full information returned after analyzing a book cover. When the CV model is connected, these placeholder details can be replaced with the real detected title, author, category, description, and store availability.',
-};
 
 const stores = [
   {
@@ -39,6 +28,10 @@ const stores = [
 ];
 
 function BookDetailsPage() {
+  const [searchParams] = useSearchParams();
+  const book = getBookById(searchParams.get('bookId'));
+  const coverImageSource = book.coverUrl || coverImage;
+
   return (
     <main className="book-details-page" font>
       {/* Page heading: tells the user they are viewing the selected book details. */}
@@ -51,7 +44,7 @@ function BookDetailsPage() {
       <section className="book-details-layout">
         {/* Cover image: displays the detected or selected book cover. */}
         <aside className="book-cover-panel">
-          <img src={book.coverImage} alt={`${book.title} cover`} />
+          <img src={coverImageSource} alt={`${book.title} cover`} />
           <Link className="secondary-link" to="/upload">
             Analyze Another Cover
           </Link>
@@ -75,6 +68,10 @@ function BookDetailsPage() {
             <div>
               <dt>Publisher</dt>
               <dd>{book.publisher}</dd>
+            </div>
+            <div>
+              <dt>Publication Year</dt>
+              <dd>{book.year}</dd>
             </div>
             <div>
               <dt>Language</dt>

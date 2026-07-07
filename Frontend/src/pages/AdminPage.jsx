@@ -1,35 +1,9 @@
 import { useMemo, useState } from 'react';
+import { adminBooks } from '../data/books.js';
 
 /* This is the Admin page.
    The admin has full control over the website, including managing books,
    managing users, changing user roles, and removing unsafe or incorrect data. */
-
-const initialBooks = [
-  {
-    id: 1,
-    title: 'Atomic Habits',
-    author: 'James Clear',
-    category: 'Self Development',
-    status: 'Published',
-    searches: 1280,
-  },
-  {
-    id: 2,
-    title: 'Clean Code',
-    author: 'Robert C. Martin',
-    category: 'Technology',
-    status: 'Published',
-    searches: 980,
-  },
-  {
-    id: 3,
-    title: 'Draft Book Record',
-    author: 'Pending Review',
-    category: 'Education',
-    status: 'Draft',
-    searches: 120,
-  },
-];
 
 const initialUsers = [
   {
@@ -56,7 +30,7 @@ const initialUsers = [
 ];
 
 function AdminPage() {
-  const [books, setBooks] = useState(initialBooks);
+  const [books, setBooks] = useState(adminBooks);
   const [users, setUsers] = useState(initialUsers);
   const [bookForm, setBookForm] = useState({
     title: '',

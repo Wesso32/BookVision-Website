@@ -1,60 +1,10 @@
 import { useMemo, useState } from 'react';
 import { Link } from 'react-router-dom';
+import { trendingBooks } from '../data/books.js';
 
 /* This is the Trending Dashboard page.
    It shows the top searched books, their search count, and filters for category
    and year so users can explore what books are most popular. */
-
-const trendingBooks = [
-  {
-    id: 1,
-    title: 'Atomic Habits',
-    author: 'James Clear',
-    category: 'Self Development',
-    year: '2024',
-    searchCount: 1280,
-  },
-  {
-    id: 2,
-    title: 'The Psychology of Money',
-    author: 'Morgan Housel',
-    category: 'Finance',
-    year: '2024',
-    searchCount: 1135,
-  },
-  {
-    id: 3,
-    title: 'Clean Code',
-    author: 'Robert C. Martin',
-    category: 'Technology',
-    year: '2025',
-    searchCount: 980,
-  },
-  {
-    id: 4,
-    title: 'The Alchemist',
-    author: 'Paulo Coelho',
-    category: 'Fiction',
-    year: '2023',
-    searchCount: 875,
-  },
-  {
-    id: 5,
-    title: 'Deep Work',
-    author: 'Cal Newport',
-    category: 'Self Development',
-    year: '2025',
-    searchCount: 760,
-  },
-  {
-    id: 6,
-    title: 'Introduction to Algorithms',
-    author: 'Thomas H. Cormen',
-    category: 'Technology',
-    year: '2023',
-    searchCount: 690,
-  },
-];
 
 const categories = ['All Categories', ...new Set(trendingBooks.map((book) => book.category))];
 const years = ['All Years', ...new Set(trendingBooks.map((book) => book.year))];
@@ -177,7 +127,7 @@ function TrendingDashboardPage() {
                     <td>{book.year}</td>
                     <td>{book.searchCount.toLocaleString()}</td>
                     <td>
-                      <Link to="/book-details">View</Link>
+                      <Link to={`/book-details?bookId=${book.id}`}>View</Link>
                     </td>
                   </tr>
                 ))}

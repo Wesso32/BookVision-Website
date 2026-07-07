@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from 'react';
 import { Link } from 'react-router-dom';
+import { getBookById } from '../data/books.js';
 
 /* This is the Upload Page component.
    It allows the user to upload a book cover image, then analyze it with the CV model.
@@ -113,12 +114,15 @@ function UploadPage() {
 
     // Replace this simulated result with a real API request when the backend is ready.
     analyzeTimerRef.current = setTimeout(() => {
+      const detectedBook = getBookById('sample-001');
+
       setAnalysisResult({
-        title: 'Detected Book Title',
-        author: 'Detected Author',
-        publisher: 'Detected Publisher',
-        category: 'Education',
-        confidence: '94%',
+        id: detectedBook.id,
+        title: detectedBook.title,
+        author: detectedBook.author,
+        publisher: detectedBook.publisher,
+        category: detectedBook.category,
+        confidence: detectedBook.confidence,
         fileName: selectedFile.name,
       });
       setIsAnalyzing(false);
@@ -234,7 +238,7 @@ function UploadPage() {
 
           {/* Link to the full details page after the cover analysis is complete. */}
           {analysisResult && (
-            <Link className="details-link" to="/book-details">
+            <Link className="details-link" to={`/book-details?bookId=${analysisResult.id}`}>
               View Book Details
             </Link>
           )}
