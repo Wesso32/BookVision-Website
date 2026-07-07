@@ -1,0 +1,8 @@
+The tasks for frontend:-
+
+1- Design a simple logo(done)
+2-Choose a website name(done)
+3- Design an interfaces:=
+    a-Homepage
+    b-AI page
+    c-book lists

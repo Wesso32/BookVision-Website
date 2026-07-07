@@ -1,0 +1,55 @@
+Book recognizer system (Website name)
+
+FOR REPORT
+-intro
+-scope
+-Targert users
+-motivation
+-roadmap(milestones)
+-requirement specification
+-similar websites
+-Used tools and technologies(After each implemntation)
+
+
+Features / Functional Requirement 
+1- AI model recognize the book cover
+2- Books information in one platform
+3- A dashboard show the trend books based on the rate of search and by year
+4- A user profile for edit, remove, add information
+5- Algorithm to track the user preferences (if available )
+6- View the stores that sell the book that need the user
+
+
+Non-functional Requirements
+1- The system have dark/light theme
+2- have two languages : Arabic, English
+3- Can be used in the following browsers: Chrome, Edge, Safari
+4- Can be used in PC, Mobile phones, Tablets
+5- Can be Used in Android, IOS, and Windows systems
+
+
+The required tables in database not determined yet
+
+The interface style:-
+1-Modern
+2-The main colors is dark blue, white
+3-The logo not determined yet
+
+
+Tasks:
+1- find the suitable interface
+2- find a suitable dataset for image recogention, image classification for coverpage of books
+3- find a pretraind AI model (Search on hugging face, roboflow, github)
+4- draw a roadmap (Try use a prompt for Gemini) and need to mention the deadlines dates(The total duration for this project is two months maximum)
+5- need to determine the tables that will be in the database
+6- draw class, sequence,activity diagrams
+7- Choose the suitable tools for frontend, backend, and use the docker container for AI code
+8- After complete the website, integrate a security alogrthimse
+9- Testing will be after each block I finished (Unit testing) then integration testing, them system testing
+
+
+*Important:- 
+- don't forget to save the references and document the work
+- The implementation will be phases and each phase will be small block(frontend pahse, backendphase, AI coding phase)
+
+
