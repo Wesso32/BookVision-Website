@@ -1,20 +1,18 @@
 import { useEffect, useRef, useState } from 'react';
 import { Link } from 'react-router-dom';
-import { getSampleRecognitionResult } from '../data/recognition-results.js';
 
 const MAX_UPLOAD_SIZE_MB = 5;
 const MAX_UPLOAD_SIZE_BYTES = MAX_UPLOAD_SIZE_MB * 1024 * 1024;
-const ALLOWED_IMAGE_TYPES = ['image/png', 'image/jpeg', 'image/webp'];
+const ALLOWED_IMAGE_TYPES = ['image/png', 'image/jpeg', 'image/jpg', 'image/webp'];
 const ACCEPTED_IMAGE_TYPES = 'image/png, image/jpeg, image/jpg, image/webp';
 
 /* This is the Upload Page component.
-   It allows the user to upload a book cover image, then analyze it with the CV model.
+   It allows the user to upload a book cover image, then analyze it with the backend API.
    After analyzing, the results are displayed to the user, including title, author,
    publisher, category, and confidence. */
 
 function UploadPage() {
   const fileInputRef = useRef(null);
-  const analyzeTimerRef = useRef(null);
   const [selectedFile, setSelectedFile] = useState(null);
   const [previewUrl, setPreviewUrl] = useState('');
   const [isAnalyzing, setIsAnalyzing] = useState(false);
@@ -27,10 +25,6 @@ function UploadPage() {
     return () => {
       if (previewUrl) {
         URL.revokeObjectURL(previewUrl);
-      }
-
-      if (analyzeTimerRef.current) {
-        clearTimeout(analyzeTimerRef.current);
       }
     };
   }, [previewUrl]);
@@ -99,10 +93,6 @@ function UploadPage() {
       URL.revokeObjectURL(previewUrl);
     }
 
-    if (analyzeTimerRef.current) {
-      clearTimeout(analyzeTimerRef.current);
-    }
-
     setSelectedFile(null);
     setPreviewUrl('');
     setIsAnalyzing(false);
@@ -114,20 +104,35 @@ function UploadPage() {
     }
   }
 
-  // Simulates sending the uploaded book cover to a CV model.
-  function handleAnalyzeCover() {
+  // Sends the uploaded book cover to the backend recognition API.
+  async function handleAnalyzeCover() {
     if (!selectedFile) {
       return;
     }
 
     setIsAnalyzing(true);
+    setErrorMessage('');
 
-    // Replace this simulated result with a real API request when the backend is ready.
-    analyzeTimerRef.current = setTimeout(() => {
-      setAnalysisResult(getSampleRecognitionResult(selectedFile.name));
+    const formData = new FormData();
+    formData.append('file', selectedFile);
+
+    try {
+      const response = await fetch('http://127.0.0.1:8000/api/recognition/book-cover', {
+        method: 'POST',
+        body: formData,
+      });
+
+      if (!response.ok) {
+        throw new Error('Could not analyze this image.');
+      }
+
+      const result = await response.json();
+      setAnalysisResult(result);
+    } catch (error) {
+      setErrorMessage(error.message);
+    } finally {
       setIsAnalyzing(false);
-      analyzeTimerRef.current = null;
-    }, 1200);
+    }
   }
 
   return (
@@ -176,7 +181,7 @@ function UploadPage() {
           )}
 
           <div className="upload-actions">
-            {/* Button that starts the CV model analysis. */}
+            {/* Button that starts the backend recognition request. */}
             <button
               className="cta-button"
               type="button"
@@ -211,7 +216,7 @@ function UploadPage() {
 
           {isAnalyzing && (
             <p className="empty-result">
-              Analyzing the uploaded cover and preparing a sample recognition result.
+              Analyzing the uploaded cover with the backend recognition API.
             </p>
           )}
 

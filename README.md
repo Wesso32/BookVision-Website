@@ -2,7 +2,7 @@
 
 Book Recognizer System, also named BookVision in the frontend, is a personal practice and portfolio project for building an AI-powered full-stack web application. The main idea is simple: a user uploads a book cover image, the system recognizes the possible book, shows useful metadata, saves the search, and uses search activity to build a trending dashboard.
 
-The project follows the revised two-month plan from `Book_Recognizer_System_Practice_Project_Plan_Revised.pdf`. Week 1 setup and planning are now mostly documented, while some frontend screens have already been started ahead of the Week 2 frontend milestone.
+The project follows the revised two-month plan from `Book_Recognizer_System_Practice_Project_Plan_Revised.pdf`. Week 1 setup, Week 2 frontend work, and the Week 3 backend/API skeleton are now documented.
 
 ## Project Goals
 
@@ -51,6 +51,13 @@ Completed or started:
 - Light/dark/system theme support exists in the frontend.
 - Starter sample books dataset exists in `Frontend/src/data/sample-books.json`.
 - Sample book data is connected through `Frontend/src/data/books.js`.
+- FastAPI backend skeleton exists in `Backend`.
+- Backend routes exist for health, books, uploads, and simulated recognition.
+- Upload page can call the backend recognition API during local testing.
+- Backend API tests pass with `python -m pytest`.
+- Frontend tests pass after the upload page API wiring change.
+- Week 3 API documentation is stored in `docs/api-week-3.md`.
+- Metadata API planning is stored in `docs/metadata-api-plan.md`.
 - Week 1 wireframes are stored in `docs/wireframes.md`.
 - Local project board is stored in `docs/project-board.md`.
 - Route verification notes are stored in `docs/week-1-route-check.md`.
@@ -58,11 +65,10 @@ Completed or started:
 
 Not completed yet:
 
-- Backend APIs are not implemented.
 - Database schema and migrations are not implemented.
 - AI/OCR recognition is not implemented.
-- Upload recognition still uses simulated dummy data.
-- Frontend tests and responsive test evidence are not added yet.
+- Recognition currently returns a simulated backend response instead of real OCR/AI output.
+- Book details, trending, admin, and profile pages still use static frontend sample data.
 - The README and planning docs should continue to be updated as each phase is completed.
 
 ## Tech Stack
@@ -74,21 +80,40 @@ Current frontend:
 - React Router
 - CSS
 
-Planned backend and AI stack:
+Current backend:
 
 - FastAPI
+- Pytest
+- Uvicorn
+- Local JSON sample data
+
+Planned backend and AI stack:
+
 - PostgreSQL
 - SQLAlchemy or another database layer
 - OCR with EasyOCR or Tesseract
 - CLIP embeddings for cover similarity
-- Google Books API or Open Library API
-- Pytest and Postman for backend/API testing
+- Open Library API first, with Google Books as a possible later option
+- Postman or FastAPI Swagger UI for backend/API testing
 - Playwright or browser dev tools for end-to-end and responsive checks
 
 ## Project Structure
 
 ```text
 Book Recognizer system/
+  Backend/
+    app/
+      main.py
+      api/
+        routes/
+          books.py
+          uploads.py
+          recognition.py
+      data/
+        sample-books.json
+    tests/
+      test_api.py
+    requirements.txt
   Frontend/
     src/
       App.jsx
@@ -111,6 +136,9 @@ Book Recognizer system/
     wireframes.md
     project-board.md
     week-1-route-check.md
+    week-3-checklist.md
+    api-week-3.md
+    metadata-api-plan.md
   Frontend_implemntation.txt
   Book recognizer system (Website nam.txt
   Book_Recognizer_System_Practice_Project_Plan_Revised.pdf
@@ -138,15 +166,40 @@ Preview the production build:
 npm run preview
 ```
 
+## Run the Backend
+
+From the `Backend` folder:
+
+```bash
+python -m venv .venv
+.\.venv\Scripts\Activate.ps1
+python -m pip install -r requirements.txt
+uvicorn app.main:app --reload
+```
+
+Backend local URLs:
+
+```text
+http://127.0.0.1:8000/health
+http://127.0.0.1:8000/docs
+http://127.0.0.1:8000/redoc
+```
+
+Run backend tests:
+
+```bash
+python -m pytest
+```
+
 ## Known Limitations
 
 - The frontend currently uses static sample data.
-- Recognition is simulated and does not call a backend.
+- Recognition calls the backend locally, but the backend response is still simulated.
 - Login and signup are UI-only and do not authenticate users.
 - Search history is local UI state, not stored in a database.
 - Trending data is sample-based, not calculated from real searches.
 - Store links are sample external links, not real inventory integration.
-- There is no backend, database, AI service, or deployment setup yet.
+- There is no database, real AI/OCR service, or deployment setup yet.
 - Project documentation should be updated continuously as each week is completed.
 
 
