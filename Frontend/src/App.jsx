@@ -1,6 +1,7 @@
+// Purpose: Define the application shell, theme behavior, navigation, and routes.
+
 import { useEffect, useState } from 'react';//Import React hooks for theme state
 import './App.css';//Link to the CSS file for styling the App component
-import logo from './assets/TitleLogo.png';//Link to the title logo image
 import LogoWithoutText from './assets/Logowithouttext.png';//Link to the logo without text image
 import { Link, Routes, Route } from 'react-router-dom';//Importing necessary components from react-router-dom for routing
 import About from './pages/about.jsx';//Link to the About page component

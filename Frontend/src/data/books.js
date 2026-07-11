@@ -1,3 +1,5 @@
+// Purpose: Enrich sample book records and provide reusable lookup collections.
+
 import sampleBooks from './sample-books.json';
 
 const sampleSearchCounts = {

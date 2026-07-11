@@ -1,3 +1,5 @@
+// Purpose: Present editable profile preferences and simulated account actions.
+
 import { useRef, useState } from 'react';
 
 /* This is the User Profile page.

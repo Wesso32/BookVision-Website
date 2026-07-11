@@ -1,3 +1,5 @@
+// Purpose: Configure Vitest with React, jsdom, globals, and shared test setup.
+
 import { defineConfig } from 'vitest/config';
 import react from '@vitejs/plugin-react';
 

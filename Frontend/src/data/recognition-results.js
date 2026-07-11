@@ -1,3 +1,5 @@
+// Purpose: Provide simulated recognition results for offline UI fallbacks.
+
 import { getBookById } from './books.js';
 
 const sampleRecognitionResults = [

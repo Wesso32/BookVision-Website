@@ -1,0 +1,1 @@
+"""BookVision backend application package."""

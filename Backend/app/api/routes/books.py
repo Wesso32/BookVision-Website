@@ -1,43 +1,65 @@
-import json
-from pathlib import Path
+"""Serve database-backed book list, search, and detail endpoints."""
 
-from fastapi import APIRouter, HTTPException
+from fastapi import APIRouter, Depends, HTTPException, Query
+from sqlalchemy import or_, select
+from sqlalchemy.orm import Session
+
+from app.db.session import get_db
+from app.models import Book
+from app.schemas import BookResponse
+
 
 router = APIRouter()
 
-DATA_FILE = Path(__file__).resolve().parents[2] / "data" / "sample-books.json"
+
+@router.get("/", response_model=list[BookResponse])
+def get_books(db: Session = Depends(get_db)):
+    statement = select(Book).order_by(Book.title)
+
+    return db.scalars(statement).all()
 
 
-def load_books():
-    with DATA_FILE.open("r", encoding="utf-8") as file:
-        return json.load(file)
+@router.get("/search", response_model=list[BookResponse])
+def search_books(
+    q: str = Query(min_length=1, max_length=200),
+    db: Session = Depends(get_db),
+):
+    query = q.strip()
+
+    if not query:
+        raise HTTPException(
+            status_code=422,
+            detail="Search query cannot be empty",
+        )
+
+    search_pattern = f"%{query}%"
+
+    statement = (
+        select(Book)
+        .where(
+            or_(
+                Book.title.ilike(search_pattern),
+                Book.author.ilike(search_pattern),
+                Book.category.ilike(search_pattern),
+            )
+        )
+        .order_by(Book.title)
+    )
+
+    return db.scalars(statement).all()
 
 
-@router.get("/")
-def get_books():
-    return load_books()
+@router.get("/{book_id}", response_model=BookResponse)
+def get_book(
+    book_id: str,
+    db: Session = Depends(get_db),
+):
+    book = db.get(Book, book_id)
 
+    if book is None:
+        raise HTTPException(
+            status_code=404,
+            detail="Book not found",
+        )
 
-@router.get("/search")
-def search_books(q: str):
-    query = q.lower()
-    books = load_books()
-
-    return [
-        book
-        for book in books
-        if query in book["title"].lower()
-        or query in book["author"].lower()
-        or query in book["category"].lower()
-    ]
-
-
-@router.get("/{book_id}")
-def get_book(book_id: str):
-    books = load_books()
-
-    for book in books:
-        if book["id"] == book_id:
-            return book
-
-    raise HTTPException(status_code=404, detail="Book not found")
+    return book

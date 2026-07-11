@@ -1,3 +1,5 @@
+// Purpose: Verify upload validation, API submission, and recognition results.
+
 import { fireEvent, render, screen } from '@testing-library/react';
 import { MemoryRouter } from 'react-router-dom';
 import UploadPage from '../pages/UploadPage.jsx';
@@ -33,7 +35,7 @@ describe('UploadPage', () => {
   };
 
   beforeEach(() => {
-    global.fetch = vi.fn().mockResolvedValue({
+    globalThis.fetch = vi.fn().mockResolvedValue({
       ok: true,
       json: async () => apiRecognitionResult,
     });
@@ -87,7 +89,7 @@ describe('UploadPage', () => {
 
     expect(screen.getByText(/analyzing the uploaded cover/i)).toBeInTheDocument();
 
-    expect(global.fetch).toHaveBeenCalledWith(
+    expect(globalThis.fetch).toHaveBeenCalledWith(
       'http://127.0.0.1:8000/api/recognition/book-cover',
       expect.objectContaining({
         method: 'POST',

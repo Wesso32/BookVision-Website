@@ -1,3 +1,5 @@
+"""Create and configure the FastAPI application and its public routes."""
+
 from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
 
@@ -5,8 +7,8 @@ from app.api.routes import books, recognition, uploads
 
 app = FastAPI(
     title="BookVision API",
-    description="Week 3 backend API skeleton for BookVision.",
-    version="0.1.0",
+    description="BookVision API with database-backed books and recognition history.",
+    version="0.2.0",
 )
 
 

@@ -2,7 +2,7 @@
 
 Book Recognizer System, also named BookVision in the frontend, is a personal practice and portfolio project for building an AI-powered full-stack web application. The main idea is simple: a user uploads a book cover image, the system recognizes the possible book, shows useful metadata, saves the search, and uses search activity to build a trending dashboard.
 
-The project follows the revised two-month plan from `Book_Recognizer_System_Practice_Project_Plan_Revised.pdf`. Week 1 setup, Week 2 frontend work, and the Week 3 backend/API skeleton are now documented.
+The project follows the revised two-month plan from `Book_Recognizer_System_Practice_Project_Plan_Revised.pdf`. Week 1 setup, Week 2 frontend work, the Week 3 backend/API skeleton, and the Week 4 database milestone are now documented.
 
 ## Project Goals
 
@@ -53,22 +53,31 @@ Completed or started:
 - Sample book data is connected through `Frontend/src/data/books.js`.
 - FastAPI backend skeleton exists in `Backend`.
 - Backend routes exist for health, books, uploads, and simulated recognition.
+- PostgreSQL stores seeded book metadata and anonymous recognition history.
+- SQLAlchemy models exist for `books` and `search_history`.
+- Alembic manages the initial database schema migration.
+- Book list, search, and detail endpoints now query PostgreSQL.
+- Successful simulated recognition writes extracted text and numeric confidence to search history.
+- The seed command imports 10 sample books and safely skips duplicate IDs.
 - Upload page can call the backend recognition API during local testing.
-- Backend API tests pass with `python -m pytest`.
-- Frontend tests pass after the upload page API wiring change.
+- Nine backend tests pass with an isolated in-memory SQLite database.
+- Seven frontend tests pass; ESLint and the Vite production build also pass.
 - Week 3 API documentation is stored in `docs/api-week-3.md`.
 - Metadata API planning is stored in `docs/metadata-api-plan.md`.
 - Week 1 wireframes are stored in `docs/wireframes.md`.
 - Local project board is stored in `docs/project-board.md`.
 - Route verification notes are stored in `docs/week-1-route-check.md`.
+- Week 4 database design is stored in `docs/database-design.md`.
+- Week 4 setup, migration, seed, API, and test commands are stored in `docs/api-week-4.md`.
 - Production frontend build was previously checked with `npm run build`.
 
 Not completed yet:
 
-- Database schema and migrations are not implemented.
 - AI/OCR recognition is not implemented.
 - Recognition currently returns a simulated backend response instead of real OCR/AI output.
 - Book details, trending, admin, and profile pages still use static frontend sample data.
+- Authentication and user ownership are not implemented, so history remains anonymous and has no public read endpoint.
+- Users, preferences, images, stores, and book-store database entities are deferred.
 - The README and planning docs should continue to be updated as each phase is completed.
 
 ## Tech Stack
@@ -85,12 +94,15 @@ Current backend:
 - FastAPI
 - Pytest
 - Uvicorn
-- Local JSON sample data
-
-Planned backend and AI stack:
-
 - PostgreSQL
-- SQLAlchemy or another database layer
+- SQLAlchemy 2.x
+- Alembic
+- Psycopg
+- Pydantic settings
+- JSON used only as repeatable seed input
+
+Planned AI and later integration stack:
+
 - OCR with EasyOCR or Tesseract
 - CLIP embeddings for cover similarity
 - Open Library API first, with Google Books as a possible later option
@@ -104,6 +116,20 @@ Book Recognizer system/
   Backend/
     app/
       main.py
+      core/
+        config.py
+      db/
+        base.py
+        session.py
+      models/
+        book.py
+        search_history.py
+      schemas/
+        book.py
+      services/
+        search_history.py
+      scripts/
+        seed_books.py
       api/
         routes/
           books.py
@@ -112,7 +138,12 @@ Book Recognizer system/
       data/
         sample-books.json
     tests/
+      conftest.py
       test_api.py
+    alembic/
+      versions/
+    alembic.ini
+    .env.example
     requirements.txt
   Frontend/
     src/
@@ -137,7 +168,10 @@ Book Recognizer system/
     project-board.md
     week-1-route-check.md
     week-3-checklist.md
+    week-4-checklist.md
     api-week-3.md
+    api-week-4.md
+    database-design.md
     metadata-api-plan.md
   Frontend_implemntation.txt
   Book recognizer system (Website nam.txt
@@ -171,11 +205,20 @@ npm run preview
 From the `Backend` folder:
 
 ```bash
-python -m venv .venv
+py -m venv .venv
 .\.venv\Scripts\Activate.ps1
-python -m pip install -r requirements.txt
-uvicorn app.main:app --reload
+py -m pip install -r requirements.txt
 ```
+
+Copy `.env.example` to `.env`, enter the local PostgreSQL credentials, then prepare and run the backend:
+
+```bash
+py -m alembic upgrade head
+py -m app.scripts.seed_books
+py -m uvicorn app.main:app --reload
+```
+
+Detailed PostgreSQL and migration instructions are in `docs/api-week-4.md`.
 
 Backend local URLs:
 
@@ -188,7 +231,7 @@ http://127.0.0.1:8000/redoc
 Run backend tests:
 
 ```bash
-python -m pytest
+py -m pytest
 ```
 
 ## Known Limitations
@@ -196,10 +239,11 @@ python -m pytest
 - The frontend currently uses static sample data.
 - Recognition calls the backend locally, but the backend response is still simulated.
 - Login and signup are UI-only and do not authenticate users.
-- Search history is local UI state, not stored in a database.
+- Recognition history is persisted anonymously, but the profile history UI is not connected to it.
 - Trending data is sample-based, not calculated from real searches.
 - Store links are sample external links, not real inventory integration.
-- There is no database, real AI/OCR service, or deployment setup yet.
+- The database currently contains only books and search history; other planned entities are deferred.
+- There is no real AI/OCR service or deployment setup yet.
 - Project documentation should be updated continuously as each week is completed.
 
 

@@ -1,4 +1,4 @@
-// Frontend/src/pages/About.jsx
+// Purpose: Explain the BookVision idea, workflow, and project goals.
 
 function About() {
   return (

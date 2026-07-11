@@ -1,3 +1,5 @@
+/* Purpose: Define global typography, resets, theme defaults, and shared elements. */
+
 :root {
   font-family: "Times New Roman", Times, serif;
   color: #172033;

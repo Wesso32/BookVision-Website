@@ -1,3 +1,5 @@
+// Purpose: Install DOM matchers and browser API mocks shared by frontend tests.
+
 import '@testing-library/jest-dom/vitest';
 
 Object.defineProperty(window, 'matchMedia', {

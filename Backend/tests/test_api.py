@@ -1,6 +1,12 @@
+"""Verify health, books, uploads, recognition, and history persistence."""
+
 from fastapi.testclient import TestClient
 
 from app.main import app
+
+from sqlalchemy import select
+
+from app.models import SearchHistory
 
 client = TestClient(app)
 
@@ -71,3 +77,27 @@ def test_recognition_response():
     assert "title" in data
     assert "confidence" in data
     assert "alternativeMatches" in data
+
+def test_recognition_creates_search_history(test_db):
+    response = client.post(
+        "/api/recognition/book-cover",
+        files={
+            "file": (
+                "cover.png",
+                b"fake image content",
+                "image/png",
+            )
+        },
+    )
+
+    assert response.status_code == 200
+
+    history = test_db.scalar(
+        select(SearchHistory).order_by(
+            SearchHistory.id.desc()
+        )
+    )
+
+    assert history is not None
+    assert history.book_id == "sample-001"
+    assert float(history.confidence) == 0.96

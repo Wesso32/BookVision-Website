@@ -1,3 +1,5 @@
+// Purpose: Mount the React application and enable client-side routing.
+
 import { StrictMode } from 'react'
 import { createRoot } from 'react-dom/client'
 import { BrowserRouter } from 'react-router-dom'

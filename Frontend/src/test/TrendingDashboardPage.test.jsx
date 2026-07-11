@@ -1,3 +1,5 @@
+// Purpose: Verify trending-book rendering and category filtering.
+
 import { fireEvent, render, screen, within } from '@testing-library/react';
 import { MemoryRouter } from 'react-router-dom';
 import TrendingDashboardPage from '../pages/TrendingDashboardPage.jsx';

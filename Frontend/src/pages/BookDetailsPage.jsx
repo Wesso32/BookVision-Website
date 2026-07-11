@@ -1,3 +1,5 @@
+// Purpose: Display the selected book's metadata and external store links.
+
 import { Link, useSearchParams } from 'react-router-dom';
 import coverImage from '../assets/Logowithouttext.png';
 import { getBookById } from '../data/books.js';

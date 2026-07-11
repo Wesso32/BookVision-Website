@@ -1,3 +1,5 @@
+// Purpose: Present the current UI-only account-registration form.
+
 import { useState } from 'react';
 import { Link } from 'react-router-dom';
 

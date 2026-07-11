@@ -1,3 +1,5 @@
+// Purpose: Present and filter the sample trending-book dashboard.
+
 import { useMemo, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { trendingBooks } from '../data/books.js';

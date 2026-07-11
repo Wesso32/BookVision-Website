@@ -1,0 +1,8 @@
+# Purpose: Keep local secrets, virtual environments, caches, and test databases out of Git.
+.env
+Backend/.env
+.venv/
+__pycache__/
+*.pyc
+.pytest_cache/
+test.db

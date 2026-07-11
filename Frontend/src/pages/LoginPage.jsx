@@ -1,3 +1,5 @@
+// Purpose: Present the current UI-only sign-in form and validation feedback.
+
 import { useState } from 'react';
 import { Link } from 'react-router-dom';
 

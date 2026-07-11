@@ -1,3 +1,5 @@
+// Purpose: Present simulated administrative book-management controls.
+
 import { useMemo, useState } from 'react';
 import { adminBooks } from '../data/books.js';
 

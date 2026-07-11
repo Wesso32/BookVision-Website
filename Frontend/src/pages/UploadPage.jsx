@@ -1,3 +1,5 @@
+// Purpose: Validate cover uploads, call recognition, and present match results.
+
 import { useEffect, useRef, useState } from 'react';
 import { Link } from 'react-router-dom';
 

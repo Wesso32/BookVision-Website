@@ -21,11 +21,14 @@ This local project board tracks the Week 1 setup work and the next frontend/back
 - Complete the Week 2 frontend MVP checklist in `docs/week-2-checklist.md`.
 - Add hidden-by-default checklist style notes in `docs/checklist-style.md`.
 - Add Week 3 backend/API checklist in `docs/week-3-checklist.md`.
+- Add Week 4 database/persistence checklist in `docs/week-4-checklist.md`.
+- Add Week 4 database design in `docs/database-design.md`.
+- Add Week 4 database/API setup and verification guide in `docs/api-week-4.md`.
 - Create the FastAPI backend skeleton in `Backend`.
 - Add Week 3 backend routes for health, books, uploads, and simulated recognition.
 - Add backend sample book data in `Backend/app/data/sample-books.json`.
 - Add backend API tests in `Backend/tests/test_api.py`.
-- Pass backend API tests with `python -m pytest`.
+- Pass the Week 4 backend API and persistence suite with 9 tests using `py -m pytest`.
 - Confirm manual API testing passes through FastAPI docs.
 - Connect the upload page to the backend recognition API for local testing.
 - Confirm the frontend upload-to-recognition API smoke test passes.
@@ -34,23 +37,33 @@ This local project board tracks the Week 1 setup work and the next frontend/back
 - Add Open Library metadata integration planning in `docs/metadata-api-plan.md`.
 - Add Week 1 wireframes in `docs/wireframes.md`.
 - Add Week 1 route verification notes in `docs/week-1-route-check.md`.
+- Configure PostgreSQL through an environment-based database URL.
+- Add SQLAlchemy models for books and anonymous search history.
+- Add and verify the initial Alembic migration for `books` and `search_history`.
+- Seed 10 sample books idempotently from the existing JSON seed source.
+- Replace books route JSON reads with PostgreSQL queries and Pydantic responses.
+- Persist simulated recognition history with rollback on failed writes.
+- Isolate backend tests with an in-memory SQLite dependency override.
+- Pass 7 frontend tests, ESLint, and the Vite production build after Week 4 changes.
+- Confirm `Backend/.env` is ignored by Git.
 
 ## In Progress
 
 - Keep README progress and limitations aligned with the real project state.
-- Polish frontend pages before moving into backend/API work.
-- Prepare for database, metadata API, and real OCR/AI work in later phases.
+- Prepare the real OCR/AI recognition phase while preserving the current API response contract.
+- Plan authenticated ownership before exposing search-history reads.
 
 ## Todo
 
-- Add Pydantic response models for backend API responses.
 - Add an oversized upload test for the backend.
-- Continue with the next backend/database milestone.
+- Add author/category search, uniqueness-conflict, and rollback-specific database tests.
+- Design deferred users, preferences, images, stores, and book-store entities before migrating them.
+- Connect trending and profile pages to persisted data after authorization rules exist.
 
 ## Blocked / Later
 
 - Real authentication waits for auth backend implementation.
-- Search history persistence waits for database setup.
+- Public search-history reads wait for authentication and ownership rules.
 - Real trending counts wait for search history data.
 - Real AI/OCR recognition waits for the AI pipeline.
 - Deployment waits until the MVP flow is stable.

@@ -1,3 +1,5 @@
+/* Purpose: Style the application shell, pages, components, and responsive states. */
+
 :root {
   --page-bg: #f5f8fc;
   --page-bg-soft: #eef6fb;

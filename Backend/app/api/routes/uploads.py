@@ -1,3 +1,5 @@
+"""Validate uploaded book-cover files before later processing."""
+
 from fastapi import APIRouter, File, HTTPException, UploadFile
 
 router = APIRouter()
