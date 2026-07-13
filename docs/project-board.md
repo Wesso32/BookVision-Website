@@ -24,6 +24,8 @@ This local project board tracks the Week 1 setup work and the next frontend/back
 - Add Week 4 database/persistence checklist in `docs/week-4-checklist.md`.
 - Add Week 4 database design in `docs/database-design.md`.
 - Add Week 4 database/API setup and verification guide in `docs/api-week-4.md`.
+- Add the Week 5 AI recognition checklist in `docs/week-5-checklist.md`.
+- Add the manual Week 5 implementation walkthrough in `docs/week-5-manual-guide.md`.
 - Create the FastAPI backend skeleton in `Backend`.
 - Add Week 3 backend routes for health, books, uploads, and simulated recognition.
 - Add backend sample book data in `Backend/app/data/sample-books.json`.
@@ -46,17 +48,30 @@ This local project board tracks the Week 1 setup work and the next frontend/back
 - Isolate backend tests with an in-memory SQLite dependency override.
 - Pass 7 frontend tests, ESLint, and the Vite production build after Week 4 changes.
 - Confirm `Backend/.env` is ignored by Git.
+- Add Pillow image decoding, EXIF orientation, RGB conversion, and bounded resizing.
+- Add cached EasyOCR recognition for Arabic and English cover text.
+- Add Open Library metadata lookup with timeouts and a local-book fallback.
+- Add deterministic candidate ranking, alternatives, and a controlled no-match threshold.
+- Replace the simulated recognition route with the real Week 5 pipeline.
+- Persist real OCR text and numeric ranking confidence after successful recognition.
+- Seed and verify 14 books, including four Arabic acceptance covers.
+- Run and document the CLIP CPU experiment; all four identical known covers rank first.
+- Record manual CPU recognition timing: 9.90-13.54 seconds cold and 6.13-6.78 seconds warm.
+- Pass 13 backend tests after the Week 5 changes.
+- Pass 7 frontend tests, ESLint, and the Vite production build during final Week 5 verification.
+- Document Week 5 CLIP results in `docs/week-5-clip-results.md`.
 
 ## In Progress
 
-- Keep README progress and limitations aligned with the real project state.
-- Prepare the real OCR/AI recognition phase while preserving the current API response contract.
+- Improve preprocessing or add an OCR fallback for difficult stylized covers.
+- Expand isolated tests for preprocessing, OCR, metadata failures, and ranking edge cases.
 - Plan authenticated ownership before exposing search-history reads.
 
 ## Todo
 
-- Add an oversized upload test for the backend.
 - Add author/category search, uniqueness-conflict, and rollback-specific database tests.
+- Add transformed or second-photo covers to evaluate CLIP beyond identical-image comparisons.
+- Decide whether stored cover embeddings justify integrating CLIP into the request path.
 - Design deferred users, preferences, images, stores, and book-store entities before migrating them.
 - Connect trending and profile pages to persisted data after authorization rules exist.
 
@@ -65,5 +80,4 @@ This local project board tracks the Week 1 setup work and the next frontend/back
 - Real authentication waits for auth backend implementation.
 - Public search-history reads wait for authentication and ownership rules.
 - Real trending counts wait for search history data.
-- Real AI/OCR recognition waits for the AI pipeline.
 - Deployment waits until the MVP flow is stable.

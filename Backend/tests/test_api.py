@@ -1,5 +1,6 @@
 """Verify health, books, uploads, recognition, and history persistence."""
 
+import pytest
 from fastapi.testclient import TestClient
 
 from app.main import app
@@ -7,8 +8,45 @@ from app.main import app
 from sqlalchemy import select
 
 from app.models import SearchHistory
+from app.api.routes import recognition as recognition_route
+from app.services.recognition import (
+    AlternativeRecognitionResult,
+    InvalidImageError,
+    NoMatchError,
+    RecognitionResult,
+)
 
 client = TestClient(app)
+
+
+@pytest.fixture
+def mock_recognition(monkeypatch):
+    async def fake_recognize_cover(content, *, local_books):
+        return RecognitionResult(
+            book_id="sample-001",
+            title="Atomic Habits",
+            author="James Clear",
+            publisher="Avery",
+            category="Self Development",
+            score=0.96,
+            extracted_text="Atomic Habits James Clear Avery",
+            match_source="Mock OCR + local database",
+            alternatives=[
+                AlternativeRecognitionResult(
+                    book_id="sample-005",
+                    title="Deep Work",
+                    author="Cal Newport",
+                    score=0.89,
+                    reason="Mock alternative",
+                )
+            ],
+        )
+
+    monkeypatch.setattr(
+        recognition_route,
+        "recognize_cover",
+        fake_recognize_cover,
+    )
 
 
 def test_health():
@@ -64,7 +102,7 @@ def test_unsupported_upload():
     assert response.status_code in [400, 415]
 
 
-def test_recognition_response():
+def test_recognition_response(mock_recognition):
     response = client.post(
         "/api/recognition/book-cover",
         files={"file": ("cover.png", b"fake image content", "image/png")},
@@ -78,7 +116,8 @@ def test_recognition_response():
     assert "confidence" in data
     assert "alternativeMatches" in data
 
-def test_recognition_creates_search_history(test_db):
+
+def test_recognition_creates_search_history(test_db, mock_recognition):
     response = client.post(
         "/api/recognition/book-cover",
         files={
@@ -101,3 +140,56 @@ def test_recognition_creates_search_history(test_db):
     assert history is not None
     assert history.book_id == "sample-001"
     assert float(history.confidence) == 0.96
+
+
+def test_recognition_rejects_oversized_file():
+    response = client.post(
+        "/api/recognition/book-cover",
+        files={
+            "file": (
+                "large.png",
+                b"x" * ((5 * 1024 * 1024) + 1),
+                "image/png",
+            )
+        },
+    )
+
+    assert response.status_code == 413
+
+
+def test_recognition_handles_invalid_image(monkeypatch):
+    async def invalid_image(content, *, local_books):
+        raise InvalidImageError("Uploaded file is not a valid image")
+
+    monkeypatch.setattr(
+        recognition_route,
+        "recognize_cover",
+        invalid_image,
+    )
+
+    response = client.post(
+        "/api/recognition/book-cover",
+        files={"file": ("bad.png", b"not an image", "image/png")},
+    )
+
+    assert response.status_code == 400
+    assert response.json()["detail"] == "Uploaded file is not a valid image"
+
+
+def test_recognition_handles_no_match(monkeypatch):
+    async def no_match(content, *, local_books):
+        raise NoMatchError("No confident book match was found")
+
+    monkeypatch.setattr(
+        recognition_route,
+        "recognize_cover",
+        no_match,
+    )
+
+    response = client.post(
+        "/api/recognition/book-cover",
+        files={"file": ("unknown.png", b"image bytes", "image/png")},
+    )
+
+    assert response.status_code == 404
+    assert response.json()["detail"] == "No confident book match was found"

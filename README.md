@@ -2,7 +2,7 @@
 
 Book Recognizer System, also named BookVision in the frontend, is a personal practice and portfolio project for building an AI-powered full-stack web application. The main idea is simple: a user uploads a book cover image, the system recognizes the possible book, shows useful metadata, saves the search, and uses search activity to build a trending dashboard.
 
-The project follows the revised two-month plan from `Book_Recognizer_System_Practice_Project_Plan_Revised.pdf`. Week 1 setup, Week 2 frontend work, the Week 3 backend/API skeleton, and the Week 4 database milestone are now documented.
+The project follows the revised two-month plan from `Book_Recognizer_System_Practice_Project_Plan_Revised.pdf`. Week 1 setup, Week 2 frontend work, the Week 3 backend/API skeleton, the Week 4 database milestone, and the Week 5 AI/OCR recognition prototype are implemented and documented.
 
 ## Project Goals
 
@@ -52,15 +52,15 @@ Completed or started:
 - Starter sample books dataset exists in `Frontend/src/data/sample-books.json`.
 - Sample book data is connected through `Frontend/src/data/books.js`.
 - FastAPI backend skeleton exists in `Backend`.
-- Backend routes exist for health, books, uploads, and simulated recognition.
+- Backend routes exist for health, books, uploads, and real image-based recognition.
 - PostgreSQL stores seeded book metadata and anonymous recognition history.
 - SQLAlchemy models exist for `books` and `search_history`.
 - Alembic manages the initial database schema migration.
 - Book list, search, and detail endpoints now query PostgreSQL.
-- Successful simulated recognition writes extracted text and numeric confidence to search history.
-- The seed command imports 10 sample books and safely skips duplicate IDs.
+- Successful recognition writes real extracted text and numeric ranking confidence to search history.
+- The seed command imports 14 sample books and safely skips duplicate IDs.
 - Upload page can call the backend recognition API during local testing.
-- Nine backend tests pass with an isolated in-memory SQLite database.
+- Thirteen backend tests pass with an isolated in-memory SQLite database.
 - Seven frontend tests pass; ESLint and the Vite production build also pass.
 - Week 3 API documentation is stored in `docs/api-week-3.md`.
 - Metadata API planning is stored in `docs/metadata-api-plan.md`.
@@ -69,15 +69,23 @@ Completed or started:
 - Route verification notes are stored in `docs/week-1-route-check.md`.
 - Week 4 database design is stored in `docs/database-design.md`.
 - Week 4 setup, migration, seed, API, and test commands are stored in `docs/api-week-4.md`.
-- Production frontend build was previously checked with `npm run build`.
+- Week 5 AI recognition tasks are stored in `docs/week-5-checklist.md`.
+- The step-by-step Week 5 implementation walkthrough is stored in `docs/week-5-manual-guide.md`.
+- Pillow normalizes uploaded images before EasyOCR extracts Arabic and English text.
+- Open Library supplies external metadata candidates with a local seeded-book fallback.
+- Deterministic ranking returns a best match, alternatives, and a controlled no-match response.
+- The CLIP CPU experiment ranked all four identical known covers first; detailed results are stored in `docs/week-5-clip-results.md`.
+- Manual CPU recognition measured 9.90-13.54 seconds cold and 6.13-6.78 seconds warm.
+- Final Week 5 verification passed 13 backend tests, 7 frontend tests, ESLint, and the Vite production build.
 
 Not completed yet:
 
-- AI/OCR recognition is not implemented.
-- Recognition currently returns a simulated backend response instead of real OCR/AI output.
 - Book details, trending, admin, and profile pages still use static frontend sample data.
 - Authentication and user ownership are not implemented, so history remains anonymous and has no public read endpoint.
 - Users, preferences, images, stores, and book-store database entities are deferred.
+- CLIP is an evaluated experiment and is not integrated into the live recognition request path.
+- The difficult stylized Arabic cover produced a controlled no-match because OCR found no readable text.
+- Fine-grained mocked tests for every OCR, metadata, preprocessing, and ranking branch remain to be added.
 - The README and planning docs should continue to be updated as each phase is completed.
 
 ## Tech Stack
@@ -101,11 +109,13 @@ Current backend:
 - Pydantic settings
 - JSON used only as repeatable seed input
 
-Planned AI and later integration stack:
+Current AI stack and later integrations:
 
-- OCR with EasyOCR or Tesseract
-- CLIP embeddings for cover similarity
-- Open Library API first, with Google Books as a possible later option
+- EasyOCR for Arabic and English OCR
+- Pillow for image validation and normalization
+- Open Library Search API for metadata candidates
+- CLIP embeddings as an offline cover-similarity experiment
+- PyTorch and Transformers in CPU mode, with automatic CUDA selection when available
 - Postman or FastAPI Swagger UI for backend/API testing
 - Playwright or browser dev tools for end-to-end and responsive checks
 
@@ -126,10 +136,18 @@ Book Recognizer system/
         search_history.py
       schemas/
         book.py
+        recognition.py
       services/
+        image_processing.py
+        ocr.py
+        metadata.py
+        ranking.py
+        recognition.py
+        clip_similarity.py
         search_history.py
       scripts/
         seed_books.py
+        run_clip_experiment.py
       api/
         routes/
           books.py
@@ -169,6 +187,8 @@ Book Recognizer system/
     week-1-route-check.md
     week-3-checklist.md
     week-4-checklist.md
+    week-5-checklist.md
+    week-5-manual-guide.md
     api-week-3.md
     api-week-4.md
     database-design.md
@@ -237,13 +257,16 @@ py -m pytest
 ## Known Limitations
 
 - The frontend currently uses static sample data.
-- Recognition calls the backend locally, but the backend response is still simulated.
+- Recognition depends on the uploaded image, but difficult or stylized covers can still produce no match.
 - Login and signup are UI-only and do not authenticate users.
 - Recognition history is persisted anonymously, but the profile history UI is not connected to it.
 - Trending data is sample-based, not calculated from real searches.
 - Store links are sample external links, not real inventory integration.
 - The database currently contains only books and search history; other planned entities are deferred.
-- There is no real AI/OCR service or deployment setup yet.
+- CLIP currently compares fixture images offline and does not contribute to live endpoint ranking.
+- Recognition confidence is a prototype ranking score, not a calibrated probability.
+- CPU inference is suitable for the prototype but remains slow compared with GPU inference.
+- There is no deployment setup yet.
 - Project documentation should be updated continuously as each week is completed.
 
 

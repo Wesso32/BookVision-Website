@@ -1,0 +1,27 @@
+[
+  {
+    "file": "الابعاد-المجهولة.jpg",
+    "expectedBookId": "sample-011",
+    "expectedResult": "match"
+  },
+   {
+    "file": "انسان-بعد-التحديث.jpg",
+    "expectedBookId": "sample-012",
+    "expectedResult": "match"
+  },
+   {
+    "file": "ليالي-الف-ليلة.jpg",
+    "expectedBookId": "sample-013",
+    "expectedResult": "match"
+  },
+   {
+    "file": "اشياء-جميلة-difficult.jpg",
+    "expectedBookId": "sample-014",
+    "expectedResult": "match"
+  },
+  {
+    "file": "not-book.jpg",
+    "expectedBookId": null,
+    "expectedResult": "no_match"
+  }
+]

@@ -34,3 +34,9 @@ typing-inspection==0.4.2
 typing_extensions==4.16.0
 tzdata==2026.3
 uvicorn==0.51.0
+torch==2.13.0
+torchvision==0.28.0
+easyocr==1.7.2
+transformers==5.13.1
+Pillow==12.3.0
+numpy==2.2.6

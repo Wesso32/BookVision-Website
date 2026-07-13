@@ -148,5 +148,65 @@
     "cover_url": "",
     "source": "manual sample",
     "notes": "Starter sample record for frontend, backend, and AI recognition testing."
-  }
+  },
+  {
+  "id": "sample-011",
+  "title": "الأبعاد المجهولة",
+  "author": "عبد الوهاب السيد الرفاعي",
+  "category": "رواية",
+  "publisher": null,
+  "publication_year": null,
+  "language": "Arabic",
+  "isbn_10": null,
+  "isbn_13": null,
+  "cover_image_path": "tests/fixtures/covers/الابعاد-المجهولة.jpg",
+  "cover_url": "",
+  "source": "manual sample",
+  "notes": "Arabic cover used for Week 5 recognition testing."
+},
+{
+  "id": "sample-012",
+  "title": "إنسان بعد التحديث",
+  "author": "شريف عرفة",
+  "category": "علم النفس",
+  "publisher": null,
+  "publication_year": null,
+  "language": "Arabic",
+  "isbn_10": null,
+  "isbn_13": null,
+  "cover_image_path": "tests/fixtures/covers/انسان-بعد-التحديث.jpg",
+  "cover_url": "",
+  "source": "manual sample",
+  "notes": "Arabic cover used for Week 5 recognition testing."
+},
+{
+  "id": "sample-013",
+  "title": "ليالي ألف ليلة",
+  "author": "نجيب محفوظ",
+  "category": "رواية",
+  "publisher": null,
+  "publication_year": null,
+  "language": "Arabic",
+  "isbn_10": null,
+  "isbn_13": null,
+  "cover_image_path": "tests/fixtures/covers/ليالي-الف-ليلة.jpg",
+  "cover_url": "",
+  "source": "manual sample",
+  "notes": "Arabic cover used for Week 5 recognition testing."
+},
+{
+  "id": "sample-014",
+  "title": "أشياء جميلة",
+  "author": "مارك مانسون",
+  "category": "تنمية ذاتية",
+  "publisher": null,
+  "publication_year": null,
+  "language": "Arabic",
+  "isbn_10": null,
+  "isbn_13": null,
+  "cover_image_path": "tests/fixtures/covers/اشياء-جميلة-difficult.jpg",
+  "cover_url": "",
+  "source": "manual sample",
+  "notes": "Arabic cover used for Week 5 recognition testing."
+}
 ]
