@@ -5,7 +5,7 @@ from typing import Iterable
 
 from app.services.image_processing import decode_image
 from app.services.metadata import MetadataServiceError, search_books
-from app.services.ocr import extract_text
+from app.services.ocr import OCRResult, extract_text
 from app.services.ranking import (
     BookCandidate,
     RankedCandidate,
@@ -16,6 +16,8 @@ from app.services.ranking import (
 
 MINIMUM_MATCH_SCORE = 0.35
 MAX_ALTERNATIVES = 3
+STRONG_FRAGMENT_CONFIDENCE = 0.60
+MAX_METADATA_QUERIES = 3
 
 
 class RecognitionError(RuntimeError):
@@ -104,6 +106,63 @@ def _alternative_result(item: RankedCandidate) -> AlternativeRecognitionResult:
     )
 
 
+def _metadata_queries(
+    ocr_result: OCRResult,
+) -> list[tuple[str, int]]:
+    queries = [(ocr_result.text, 5)]
+    seen = {normalize_text(ocr_result.text)}
+
+    strong_fragments = sorted(
+        (
+            fragment
+            for fragment in ocr_result.fragments
+            if fragment.confidence >= STRONG_FRAGMENT_CONFIDENCE
+        ),
+        key=lambda fragment: fragment.confidence,
+        reverse=True,
+    )
+
+    for fragment in strong_fragments:
+        normalized = normalize_text(fragment.text)
+
+        if not normalized or normalized in seen:
+            continue
+
+        # Individual fragments use a larger result limit because
+        # a title or author alone is a broader search.
+        queries.append((fragment.text, 10))
+        seen.add(normalized)
+
+        if len(queries) >= MAX_METADATA_QUERIES:
+            break
+
+    return queries
+
+
+async def _search_external_candidates(
+    ocr_result: OCRResult,
+) -> list[BookCandidate]:
+    candidates: list[BookCandidate] = []
+    seen_ids: set[str] = set()
+
+    for query, limit in _metadata_queries(ocr_result):
+        try:
+            matches = await search_books(query, limit=limit)
+        except MetadataServiceError:
+            # A provider failure is unlikely to recover on the next immediate
+            # query. Stop retrying and preserve the local-book fallback.
+            break
+
+        for candidate in matches:
+            if candidate.source_id in seen_ids:
+                continue
+
+            candidates.append(candidate)
+            seen_ids.add(candidate.source_id)
+
+    return candidates
+
+
 async def recognize_cover(
     content: bytes,
     *,
@@ -124,11 +183,7 @@ async def recognize_cover(
 
     local = _local_candidates(local_books)
 
-    try:
-        external = await search_books(ocr_result.text)
-    except MetadataServiceError:
-        # Local seeded books remain a useful offline fallback.
-        external = []
+    external = await _search_external_candidates(ocr_result)
 
     ranked = rank_candidates(
         ocr_result.text,

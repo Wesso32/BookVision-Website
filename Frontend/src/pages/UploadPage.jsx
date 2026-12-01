@@ -1,7 +1,7 @@
 // Purpose: Validate cover uploads, call recognition, and present match results.
-
 import { useEffect, useRef, useState } from 'react';
 import { Link } from 'react-router-dom';
+import { ApiError, recognizeBookCover } from '../api/bookApi.js';
 
 const MAX_UPLOAD_SIZE_MB = 5;
 const MAX_UPLOAD_SIZE_BYTES = MAX_UPLOAD_SIZE_MB * 1024 * 1024;
@@ -13,14 +13,48 @@ const ACCEPTED_IMAGE_TYPES = 'image/png, image/jpeg, image/jpg, image/webp';
    After analyzing, the results are displayed to the user, including title, author,
    publisher, category, and confidence. */
 
+const SLOW_ANALYSIS_DELAY_MS = 8000;
+const ANALYSIS_RESULT_STORAGE_KEY =
+  'bookvision-analysis-result';
+
+function displayValue(value) {
+  if (value === null || value === undefined || value === '') {
+    return 'Not available';
+  }
+
+  return value;
+}
+
+function getSavedAnalysisResult() {
+  if (typeof window === 'undefined') {
+    return null;
+  }
+
+  try {
+    const savedResult = window.sessionStorage.getItem(
+      ANALYSIS_RESULT_STORAGE_KEY,
+    );
+
+    return savedResult
+      ? JSON.parse(savedResult)
+      : null;
+  } catch {
+    return null;
+  }
+}
+
 function UploadPage() {
   const fileInputRef = useRef(null);
   const [selectedFile, setSelectedFile] = useState(null);
   const [previewUrl, setPreviewUrl] = useState('');
   const [isAnalyzing, setIsAnalyzing] = useState(false);
-  const [analysisResult, setAnalysisResult] = useState(null);
+  const [analysisResult, setAnalysisResult] = useState(
+    getSavedAnalysisResult,
+  );
   const [isDragging, setIsDragging] = useState(false);
   const [errorMessage, setErrorMessage] = useState('');
+  const [errorKind, setErrorKind] = useState('');
+  const [showSlowMessage, setShowSlowMessage] = useState(false);
 
   // Cleans up the temporary preview URL when the page is closed or the image changes.
   useEffect(() => {
@@ -31,14 +65,38 @@ function UploadPage() {
     };
   }, [previewUrl]);
 
+  // Preserves the recognition result during this browser-tab session.
+  useEffect(() => {
+    try {
+      if (analysisResult) {
+        window.sessionStorage.setItem(
+          ANALYSIS_RESULT_STORAGE_KEY,
+          JSON.stringify(analysisResult),
+        );
+      } else {
+        window.sessionStorage.removeItem(
+          ANALYSIS_RESULT_STORAGE_KEY,
+        );
+      }
+    } catch {
+      // The page still works when browser storage is unavailable.
+    }
+  }, [analysisResult]);
+
   // Saves the uploaded image and creates a preview for the user.
   function saveSelectedFile(file) {
+    if (isAnalyzing) {
+      return;
+    }
+
     if (!ALLOWED_IMAGE_TYPES.includes(file.type)) {
+      setErrorKind('validation');
       setErrorMessage('Please upload a PNG, JPG, JPEG, or WebP image.');
       return;
     }
 
     if (file.size > MAX_UPLOAD_SIZE_BYTES) {
+      setErrorKind('validation');
       setErrorMessage(`Please upload an image smaller than ${MAX_UPLOAD_SIZE_MB} MB.`);
       return;
     }
@@ -48,6 +106,8 @@ function UploadPage() {
     }
 
     setSelectedFile(file);
+    setErrorKind('');
+    setShowSlowMessage(false);
     setPreviewUrl(URL.createObjectURL(file));
     setAnalysisResult(null);
     setErrorMessage('');
@@ -100,6 +160,8 @@ function UploadPage() {
     setIsAnalyzing(false);
     setAnalysisResult(null);
     setErrorMessage('');
+    setErrorKind('');
+    setShowSlowMessage(false);
 
     if (fileInputRef.current) {
       fileInputRef.current.value = '';
@@ -113,46 +175,64 @@ function UploadPage() {
     }
 
     setIsAnalyzing(true);
+    setAnalysisResult(null);
     setErrorMessage('');
+    setErrorKind('');
+    setShowSlowMessage(false);
 
-    const formData = new FormData();
-    formData.append('file', selectedFile);
+    const slowMessageTimer = window.setTimeout(() => {
+      setShowSlowMessage(true);
+    }, SLOW_ANALYSIS_DELAY_MS);
 
     try {
-      const response = await fetch('http://127.0.0.1:8000/api/recognition/book-cover', {
-        method: 'POST',
-        body: formData,
-      });
-
-      if (!response.ok) {
-        throw new Error('Could not analyze this image.');
-      }
-
-      const result = await response.json();
+      const result = await recognizeBookCover(selectedFile);
       setAnalysisResult(result);
     } catch (error) {
-      setErrorMessage(error.message);
+      if (error instanceof ApiError) {
+        if (error.status === 404) {
+          setErrorKind('no-match');
+        } else if (error.status === null) {
+          setErrorKind('network');
+        } else if (error.status >= 500) {
+          setErrorKind('server');
+        } else {
+          setErrorKind('validation');
+        }
+      } else {
+        setErrorKind('unexpected');
+      }
+
+      setErrorMessage(
+        error instanceof Error
+          ? error.message
+          : 'Could not analyze this image.',
+      );
     } finally {
+      window.clearTimeout(slowMessageTimer);
+      setShowSlowMessage(false);
       setIsAnalyzing(false);
     }
   }
 
+  const alternativeMatches = analysisResult?.alternativeMatches ?? [];
+  const localBookId = analysisResult?.bookId?.trim() || null;
+
   return (
     <main className="upload-page">
       {/* Page title and short instruction for the user. */}
-      <section className="upload-intro">
-        <p className="eyebrow">Book Cover Analysis</p>
-        <h1>Upload a Book Cover</h1>
-        <p>
-          Select a clear image of a book cover, then run the analysis to extract
-          book details.
-        </p>
-      </section>
+    <section className="upload-intro">
+      <p className="eyebrow">Book Cover Analysis</p>
+      <h1>Upload a Book Cover</h1>
+      <p>
+        Select a clear image of a book cover, then run the analysis to extract
+        book details.
+      </p>
+    </section>
 
-      <section className="upload-layout">
-        {/* Upload area where the user selects the book cover image. */}
-        <div className="upload-panel">
-          <label
+    <section className="upload-layout">
+      {/* Upload area where the user selects the book cover image. */}
+      <div className="upload-panel">
+        <label
             className={`upload-box ${isDragging ? 'drag-over' : ''}`}
             htmlFor="book-cover"
             onDragOver={handleDragOver}
@@ -168,46 +248,55 @@ function UploadPage() {
               id="book-cover"
               type="file"
               accept={ACCEPTED_IMAGE_TYPES}
+              disabled={isAnalyzing}
               onChange={handleFileChange}
             />
-          </label>
+        </label>
 
-          {errorMessage && <p className="upload-error">{errorMessage}</p>}
-
-          {/* Preview of the uploaded image. */}
-          {previewUrl && (
-            <div className="cover-preview">
-              <img src={previewUrl} alt="Selected book cover preview" />
-              <p>{selectedFile.name}</p>
-            </div>
-          )}
-
-          <div className="upload-actions">
-            {/* Button that starts the backend recognition request. */}
-            <button
-              className="cta-button"
-              type="button"
-              disabled={!selectedFile || isAnalyzing}
-              onClick={handleAnalyzeCover}
+        {errorMessage && (
+            <p
+              className={`upload-error upload-error-${errorKind}`}
+              role="alert"
             >
-              {isAnalyzing ? 'Analyzing...' : 'Analyze Cover'}
-            </button>
+              {errorMessage}
+            </p>
+        )}
 
-            {/* Button that deletes the selected image after uploading. */}
-            {selectedFile && (
+        {/* Preview of the uploaded image. */}
+        {previewUrl && (
+          <div className="cover-preview">
+            <img src={previewUrl} alt="Selected book cover preview" />
+            <p>{selectedFile.name}</p>
+          </div>
+        )}
+
+        <div className="upload-actions">
+          {/* Button that starts the backend recognition request. */}
+          <button
+            className="cta-button"
+            type="button"
+            disabled={!selectedFile || isAnalyzing}
+            onClick={handleAnalyzeCover}
+          >
+            {isAnalyzing ? 'Analyzing...' : 'Analyze Cover'}
+          </button>
+
+          {/* Button that deletes the selected image after uploading. */}
+          {selectedFile && (
               <button
                 className="secondary-button"
                 type="button"
+                disabled={isAnalyzing}
                 onClick={handleRemoveImage}
               >
-                Delete Image
-              </button>
-            )}
-          </div>
+              Delete Image
+            </button>
+          )}
         </div>
+      </div>
 
-        {/* Results area where the extracted book information appears. */}
-        <div className="result-panel">
+      {/* Results area where the extracted book information appears. */}
+      <div className="result-panel">
           <h2>{analysisResult ? 'Best Match' : 'Analysis Result'}</h2>
 
           {!analysisResult && !isAnalyzing && (
@@ -217,62 +306,85 @@ function UploadPage() {
           )}
 
           {isAnalyzing && (
-            <p className="empty-result">
-              Analyzing the uploaded cover with the backend recognition API.
-            </p>
+            <div className="empty-result" role="status" aria-live="polite">
+              <p>Analyzing the uploaded cover with the backend recognition API.</p>
+
+              {showSlowMessage && (
+              <p>
+                Recognition is still running. CPU processing may take a little longer.
+              </p>
+            )}
+            </div>
           )}
 
           {analysisResult && (
             <dl className="result-list">
               <div>
                 <dt>Book Title</dt>
-                <dd>{analysisResult.title}</dd>
+                <dd>{displayValue(analysisResult.title)}</dd>
               </div>
               <div>
                 <dt>Author</dt>
-                <dd>{analysisResult.author}</dd>
+                <dd>{displayValue(analysisResult.author)}</dd>
               </div>
               <div>
                 <dt>Publisher</dt>
-                <dd>{analysisResult.publisher}</dd>
+                <dd>{displayValue(analysisResult.publisher)}</dd>
               </div>
               <div>
                 <dt>Category</dt>
-                <dd>{analysisResult.category}</dd>
+                <dd>{displayValue(analysisResult.category)}</dd>
               </div>
               <div>
-                <dt>Confidence</dt>
+                <dt>Prototype Match Score</dt>
                 <dd>
                   <span className="result-confidence">{analysisResult.confidence}</span>
                 </dd>
               </div>
               <div>
                 <dt>Extracted Text</dt>
-                <dd>{analysisResult.extractedText}</dd>
+                <dd>{displayValue(analysisResult.extractedText)}</dd>
               </div>
               <div>
                 <dt>Match Source</dt>
-                <dd>{analysisResult.matchSource}</dd>
+                <dd>{displayValue(analysisResult.matchSource)}</dd>
               </div>
               <div>
                 <dt>Uploaded File</dt>
-                <dd>{analysisResult.fileName}</dd>
+                <dd>{displayValue(analysisResult.fileName)}</dd>
               </div>
             </dl>
           )}
 
-          {analysisResult && (
+          {alternativeMatches.length > 0 && (
             <section className="alternative-matches" aria-labelledby="alternative-matches-title">
               <h3 id="alternative-matches-title">Alternative Matches</h3>
               <ul>
-                {analysisResult.alternativeMatches.map((match) => (
-                  <li key={match.bookId}>
+                {alternativeMatches.map((match, index) => (
+                  <li
+                    key={
+                      match.bookId ||
+                      `${match.title}-${match.author || 'unknown'}-${index}`
+                    }
+                  >
                     <div>
-                      <strong>{match.title}</strong>
-                      <span>{match.author}</span>
-                      <span>{match.reason}</span>
+                      {match.bookId ? (
+                        <strong>
+                          <Link
+                            to={`/book-details?bookId=${encodeURIComponent(match.bookId)}`}
+                          >
+                            {displayValue(match.title)}
+                          </Link>
+                        </strong>
+                      ) : (
+                        <strong>{displayValue(match.title)}</strong>
+                      )}
+                      <span>{displayValue(match.author)}</span>
+                      <span>{displayValue(match.reason)}</span>
                     </div>
-                    <span className="result-confidence">{match.confidence}</span>
+                    <span className="result-confidence">
+                      {displayValue(match.confidence)}
+                    </span>
                   </li>
                 ))}
               </ul>
@@ -282,16 +394,26 @@ function UploadPage() {
           {/* Link to the full details page after the cover analysis is complete. */}
           {analysisResult && (
             <div className="result-actions">
-              <Link className="details-link" to={`/book-details?bookId=${analysisResult.bookId}`}>
-                View Book Details
-              </Link>
+              {localBookId ? (
+                <Link
+                  className="details-link"
+                  to={`/book-details?bookId=${encodeURIComponent(localBookId)}`}
+                >
+                  View Book Details
+                </Link>
+              ) : (
+                <p className="empty-result">
+                  This book was found through an external source but has not
+                  been saved in BookVision, so local details are unavailable.
+                </p>
+              )}
               <button className="secondary-button" type="button" onClick={handleRemoveImage}>
                 Analyze Another Cover
               </button>
             </div>
           )}
-        </div>
-      </section>
+      </div>
+    </section>
     </main>
   );
 }

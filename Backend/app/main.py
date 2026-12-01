@@ -3,7 +3,7 @@
 from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
 
-from app.api.routes import books, recognition, uploads
+from app.api.routes import books, categories, recognition, uploads
 
 app = FastAPI(
     title="BookVision API",
@@ -23,6 +23,7 @@ def health():
 
 
 app.include_router(books.router, prefix="/api/books", tags=["Books"])
+app.include_router(categories.router, prefix="/api/categories", tags=["Categories"])
 app.include_router(uploads.router, prefix="/api/uploads", tags=["Uploads"])
 app.include_router(recognition.router, prefix="/api/recognition", tags=["Recognition"])
 

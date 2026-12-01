@@ -19,6 +19,9 @@ class BookResponse(BaseModel):
     language: str | None = None
     isbn_10: str | None = None
     isbn_13: str | None = None
+    open_library_work_id: str | None = None
+    open_library_edition_id: str | None = None
+    metadata_last_synced_at: datetime | None = None
     cover_image_path: str | None = None
     cover_url: str | None = None
     source: str | None = None

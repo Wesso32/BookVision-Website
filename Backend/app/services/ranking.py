@@ -1,8 +1,8 @@
 """Rank local and external book candidates using explainable text scores."""
 
+import re
 from dataclasses import dataclass
 from difflib import SequenceMatcher
-import re
 
 
 @dataclass(frozen=True)
@@ -29,8 +29,29 @@ class RankedCandidate:
     metadata_score: float
 
 
+ARABIC_DIACRITICS = re.compile(
+    r"[\u0617-\u061A\u064B-\u0652\u0670\u06D6-\u06ED]"
+)
+
+ARABIC_TRANSLATION = str.maketrans(
+    {
+        "أ": "ا",
+        "إ": "ا",
+        "آ": "ا",
+        "ٱ": "ا",
+        "ى": "ي",
+        "ـ": "",
+    }
+)
+
+
+def normalize_arabic(value: str) -> str:
+    value = value.translate(ARABIC_TRANSLATION)
+    return ARABIC_DIACRITICS.sub("", value)
+
+
 def normalize_text(value: str | None) -> str:
-    normalized = (value or "").casefold()
+    normalized = normalize_arabic((value or "").casefold())
     normalized = re.sub(r"[^\w\s]", " ", normalized)
     return " ".join(normalized.split())
 

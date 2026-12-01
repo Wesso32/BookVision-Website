@@ -1,8 +1,8 @@
 // Purpose: Display the selected book's metadata and external store links.
-
+import { useEffect, useState } from 'react';
 import { Link, useSearchParams } from 'react-router-dom';
 import coverImage from '../assets/Logowithouttext.png';
-import { getBookById } from '../data/books.js';
+import { ApiError, getBookById } from '../api/bookApi.js';
 
 /* This is the Book Details page.
    The user can view detailed information about a specific book, including
@@ -29,13 +29,111 @@ const stores = [
   },
 ];
 
+function displayValue(value) {
+  if (value === null || value === undefined || value === '') {
+    return 'Not available';
+  }
+
+  return value;
+}
+
 function BookDetailsPage() {
-  const [searchParams] = useSearchParams();
-  const book = getBookById(searchParams.get('bookId'));
-  const coverImageSource = book.coverUrl || coverImage;
+ const [searchParams] = useSearchParams();
+const bookId = searchParams.get('bookId')?.trim() || '';
+
+const [book, setBook] = useState(null);
+const [status, setStatus] = useState(
+  bookId ? 'loading' : 'missing',
+);
+const [message, setMessage] = useState('');
+
+useEffect(() => {
+  let cancelled = false;
+
+  async function loadBook() {
+    if (!bookId) {
+      setBook(null);
+      setStatus('missing');
+      setMessage('No book ID was provided.');
+      return;
+    }
+
+    setStatus('loading');
+    setMessage('');
+
+    try {
+      const fetchedBook = await getBookById(bookId);
+
+      if (!cancelled) {
+        setBook(fetchedBook);
+        setStatus('success');
+      }
+    } catch (error) {
+      if (cancelled) {
+        return;
+      }
+
+      setBook(null);
+
+      if (error instanceof ApiError && error.status === 404) {
+        setStatus('not-found');
+        setMessage('The requested book was not found.');
+        return;
+      }
+
+      setStatus('error');
+      setMessage(
+        error instanceof Error
+          ? error.message
+          : 'Could not load the book.',
+      );
+    }
+  }
+
+  loadBook();
+
+  return () => {
+    cancelled = true;
+  };
+}, [bookId]);
+
+if (status === 'loading') {
+  return (
+    <main className="book-details-page">
+      <section className="book-details-header" role="status">
+        <p className="eyebrow">Book Details</p>
+        <h1>Loading book…</h1>
+        <p>Please wait while BookVision loads the book information.</p>
+      </section>
+    </main>
+  );
+}
+
+if (!book) {
+  const heading =
+    status === 'missing'
+      ? 'Book ID Required'
+      : status === 'not-found'
+        ? 'Book Not Found'
+        : 'Could Not Load Book';
 
   return (
-    <main className="book-details-page" font>
+    <main className="book-details-page">
+      <section className="book-details-header" role="alert">
+        <p className="eyebrow">Book Details</p>
+        <h1>{heading}</h1>
+        <p>{message}</p>
+        <Link className="secondary-link" to="/upload">
+          Return to Upload
+        </Link>
+      </section>
+    </main>
+  );
+}
+
+const coverImageSource = book.coverUrl || coverImage;
+  return (
+    <main className="book-details-page">
       {/* Page heading: tells the user they are viewing the selected book details. */}
       <section className="book-details-header">
         <p className="eyebrow">Book Details</p>
@@ -56,42 +154,53 @@ function BookDetailsPage() {
         <section className="book-info-panel">
           <div className="book-title-row">
             <div>
-              <p className="book-category">{book.category}</p>
+              <p className="book-category">{displayValue(book.category)}</p>
               <h2>{book.title}</h2>
             </div>
-            <span className="confidence-badge">{book.confidence} match</span>
           </div>
 
-          <p className="book-author">by {book.author}</p>
-          <p className="book-description">{book.description}</p>
+          <p className="book-author">by {displayValue(book.author)}</p>
+          <p className="book-description">{displayValue(book.description)}</p>
 
           {/* Metadata list: shows important extra details about the book. */}
           <dl className="book-meta">
             <div>
               <dt>Publisher</dt>
-              <dd>{book.publisher}</dd>
+              <dd>{displayValue(book.publisher)}</dd>
             </div>
             <div>
               <dt>Publication Year</dt>
-              <dd>{book.year}</dd>
+              <dd>{displayValue(book.publicationYear)}</dd>
             </div>
             <div>
               <dt>Language</dt>
-              <dd>{book.language}</dd>
+              <dd>{displayValue(book.language)}</dd>
             </div>
             <div>
               <dt>Category</dt>
-              <dd>{book.category}</dd>
+              <dd>{displayValue(book.category)}</dd>
+            </div>
+            <div>
+              <dt>ISBN-10</dt>
+              <dd>{displayValue(book.isbn10)}</dd>
+            </div>
+            <div>
+              <dt>ISBN-13</dt>
+              <dd>{displayValue(book.isbn13)}</dd>
             </div>
           </dl>
         </section>
       </section>
 
-      {/* Stores section: lists shops where the user can buy the detected book. */}
+      {/* Sample stores: these prices and availability values are not live data. */}
       <section className="stores-section">
         <div className="stores-heading">
-          <p className="eyebrow">Available Stores</p>
+          <p className="eyebrow">Sample Store Listings</p>
           <h2>Where to Buy</h2>
+          <p>
+            Prices and availability are sample data and may not reflect current
+            store information.
+          </p>
         </div>
 
         <div className="stores-grid">

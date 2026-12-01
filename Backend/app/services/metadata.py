@@ -60,6 +60,32 @@ def _map_document(document: dict) -> BookCandidate | None:
     )
 
 
+def _documents_from_response(response: httpx.Response) -> list[dict]:
+    try:
+        payload = response.json()
+    except (TypeError, ValueError) as exc:
+        raise MetadataServiceError(
+            "Book metadata search returned an invalid response"
+        ) from exc
+
+    if not isinstance(payload, dict):
+        raise MetadataServiceError(
+            "Book metadata search returned an invalid response"
+        )
+
+    documents = payload.get("docs", [])
+    if not isinstance(documents, list):
+        raise MetadataServiceError(
+            "Book metadata search returned an invalid response"
+        )
+
+    return [
+        document
+        for document in documents
+        if isinstance(document, dict)
+    ]
+
+
 async def search_books(query: str, limit: int = 5) -> list[BookCandidate]:
     if not query.strip():
         return []
@@ -84,7 +110,7 @@ async def search_books(query: str, limit: int = 5) -> list[BookCandidate]:
     except httpx.HTTPError as exc:
         raise MetadataServiceError("Book metadata search is unavailable") from exc
 
-    documents = response.json().get("docs", [])
+    documents = _documents_from_response(response)
     candidates = [
         candidate
         for document in documents

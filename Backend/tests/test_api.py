@@ -7,7 +7,7 @@ from app.main import app
 
 from sqlalchemy import select
 
-from app.models import SearchHistory
+from app.models import Book, Category, SearchHistory
 from app.api.routes import recognition as recognition_route
 from app.services.recognition import (
     AlternativeRecognitionResult,
@@ -193,3 +193,77 @@ def test_recognition_handles_no_match(monkeypatch):
 
     assert response.status_code == 404
     assert response.json()["detail"] == "No confident book match was found"
+
+def test_create_category():
+    response = client.post(
+        "/api/categories/",
+        json={"name": "Science"},
+    )
+
+    assert response.status_code == 201
+    assert response.json()["name"] == "Science"
+    assert isinstance(response.json()["id"], int)
+
+
+def test_list_categories():
+    client.post(
+        "/api/categories/",
+        json={"name": "Science"},
+    )
+
+    response = client.get("/api/categories/")
+
+    assert response.status_code == 200
+    assert any(
+        category["name"] == "Science"
+        for category in response.json()
+    )
+
+
+def test_reject_duplicate_category():
+    client.post(
+        "/api/categories/",
+        json={"name": "Science"},
+    )
+
+    response = client.post(
+        "/api/categories/",
+        json={"name": "science"},
+    )
+
+    assert response.status_code == 409
+    assert response.json()["detail"] == "Category already exists"
+
+
+def test_delete_category_clears_book(test_db):
+    create_response = client.post(
+        "/api/categories/",
+        json={"name": "Science"},
+    )
+    category_id = create_response.json()["id"]
+
+    book = test_db.get(Book, "sample-001")
+    book.category_id = category_id
+    book.category = "Science"
+    test_db.commit()
+
+    response = client.delete(
+        f"/api/categories/{category_id}"
+    )
+
+    assert response.status_code == 204
+
+    test_db.expire_all()
+
+    updated_book = test_db.get(Book, "sample-001")
+
+    assert updated_book.category_id is None
+    assert updated_book.category is None
+    assert test_db.get(Category, category_id) is None
+
+
+def test_delete_unknown_category():
+    response = client.delete("/api/categories/999999")
+
+    assert response.status_code == 404
+    assert response.json()["detail"] == "Category not found"

@@ -57,3 +57,4 @@ export const adminBooks = books.map((book) => ({
 export function getBookById(bookId) {
   return books.find((book) => book.id === bookId) || books[0];
 }
+
